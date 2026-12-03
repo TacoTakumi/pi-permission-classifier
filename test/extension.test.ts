@@ -385,6 +385,21 @@ describe("createClassifierExtension", () => {
     expect(complete.mock.calls[0]?.[0]).toBe(SESSION_MODEL);
   });
 
+  it("sends a judge session id built from the ready session id", async () => {
+    const complete = vi.fn<CompleteFn>(async () =>
+      assistantToolCall({ verdict: "allow" }),
+    );
+    const pi = makeFakePi();
+    start(pi, { complete });
+    publishForSession();
+    pi.lifecycle.get("session_start")?.({}, ctxWithModel());
+    pi.events.get(READY_CHANNEL)?.(READY_EVENT);
+    const authorize = service.registerAuthorizer.mock
+      .calls[0]?.[1] as RegisteredAuthorizer;
+    await authorize(askDetails(), {}, { review: vi.fn(), debug: vi.fn() });
+    expect(complete.mock.calls[0]?.[2]?.sessionId).toBe(`${SESSION_ID}-judge`);
+  });
+
   it("follows a mid-session model_select for the next judged ask", async () => {
     const complete = vi.fn<CompleteFn>(async () =>
       assistantToolCall({ verdict: "allow" }),

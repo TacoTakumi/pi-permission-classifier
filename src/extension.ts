@@ -404,6 +404,7 @@ export function createClassifierExtension(
         getSessionModel: () => sessionModel,
         getRegistry: () => registry,
         complete,
+        sessionId: `${sessionId}-judge`,
         breaker,
         getGuidance,
         getCwd: sessionCwd,

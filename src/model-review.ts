@@ -74,6 +74,7 @@ export type CompleteFn = (
     apiKey?: string;
     headers?: Record<string, string | null>;
     toolChoice?: string;
+    sessionId?: string;
   },
 ) => Promise<AssistantMessage>;
 
@@ -106,6 +107,11 @@ export interface ReviewAskInputs {
   complete: CompleteFn;
   apiKey?: string;
   headers?: Record<string, string | null>;
+  /**
+   * The judge's own session id for the provider (routing, affinity and cache
+   * keys). Some providers reject a call without one; absent sends none.
+   */
+  sessionId?: string;
   /** Budget-gated full-command context; absent renders the value-only prompt. */
   context?: FullCommandContext | null;
   /** Selected guidance files, rendered after the preamble; absent renders none. */
@@ -181,6 +187,7 @@ export async function reviewAsk(inputs: ReviewAskInputs): Promise<ReviewOutcome>
       apiKey: inputs.apiKey,
       headers: inputs.headers,
       toolChoice: forcedToolChoice(inputs.model.api),
+      ...(inputs.sessionId === undefined ? {} : { sessionId: inputs.sessionId }),
     });
     // pi-ai resolves (not rejects) with the partial message on abort, so a
     // deadline hit surfaces here as a reply with no tool call. Read the

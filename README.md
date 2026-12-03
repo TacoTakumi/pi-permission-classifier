@@ -835,6 +835,10 @@ shutdown.
 
 ## Known issues
 
+- Each LLM judge call carries a session id, the pi session id with `-judge`
+  added. Providers that need one to route the call (OpenCode, OpenCode Go)
+  get it, and the judge shares no cache key or session affinity with the
+  conversation.
 - The extension trusts the sessionId on the `permissions:ready` payload. A
   stray late ready that carries a previous session's id after a new
   `session_start` would register the link on the old session's

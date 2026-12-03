@@ -135,6 +135,12 @@ export interface ClassifierReviewerDeps {
   getRegistry: () => ModelRegistryLike | undefined;
   /** The model-completion seam (production: `complete` from `@earendil-works/pi-ai`). */
   complete: CompleteFn;
+  /**
+   * The session id sent with each judge call, distinct from the pi session
+   * id so the judge shares no cache key or affinity with the conversation.
+   * Absent sends none.
+   */
+  sessionId?: string;
   /** The shared circuit breaker; the reviewer makes its own when absent. */
   breaker?: CircuitBreaker;
   /**
@@ -382,6 +388,7 @@ async function decide(
     complete: deps.complete,
     apiKey: auth.apiKey,
     headers: auth.headers,
+    ...(deps.sessionId === undefined ? {} : { sessionId: deps.sessionId }),
     context,
     guidance: guidance.included,
     ...(userIntent === undefined ? {} : { userIntent }),
