@@ -384,7 +384,9 @@ async function decide(
   const outcome = await reviewAsk({
     details,
     config,
-    model,
+    // The resolved auth can set the endpoint (enterprise GitHub Copilot);
+    // apply it as pi core does, or the token goes to the default endpoint.
+    model: auth.baseUrl ? { ...model, baseUrl: auth.baseUrl } : model,
     complete: deps.complete,
     apiKey: auth.apiKey,
     headers: auth.headers,

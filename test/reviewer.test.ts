@@ -318,6 +318,30 @@ describe("model resolution", () => {
     expect(options.apiKey).toBe("sk-test");
     expect(options.headers).toEqual({ "x-h": "1" });
   });
+
+  it("applies the baseUrl of the resolved auth to the model it calls", async () => {
+    const complete = completeReporting({ verdict: "defer" });
+    const registry: ModelRegistryLike = {
+      find: vi.fn(),
+      getApiKeyAndHeaders: vi.fn(async () => ({
+        ok: true as const,
+        apiKey: "sk-test",
+        baseUrl: "https://proxy.enterprise.example/v1",
+      })),
+    };
+    const authorize = createClassifierReviewer(
+      makeDeps({ complete, getRegistry: () => registry }),
+    );
+    await authorize(askDetails(), QUERY, fakeLog());
+    const [model] = (complete as ReturnType<typeof vi.fn>).mock
+      .calls[0] as unknown[];
+    expect(model).toEqual({
+      provider: "anthropic",
+      id: "claude-opus",
+      baseUrl: "https://proxy.enterprise.example/v1",
+    });
+    expect(SESSION_MODEL).not.toHaveProperty("baseUrl");
+  });
 });
 
 describe("failure paths", () => {
