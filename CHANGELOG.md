@@ -13,6 +13,10 @@ this project adheres to
   provider whose auth sets its own base URL, such as an enterprise GitHub
   Copilot account, no longer gets `401 Unauthorized` on each judge call and
   defers every ask with `call-failed`.
+- The LLM judge sends the provider configuration that the auth resolves
+  from the stored credential (for example Cloudflare account and gateway
+  ids, or a region) with each model call, as pi does for the session model.
+  Before, a judge on such a provider used only the process environment.
 
 ## [0.7.1] - 2026-12-03
 

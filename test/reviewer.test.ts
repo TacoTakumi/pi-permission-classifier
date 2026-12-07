@@ -342,6 +342,39 @@ describe("model resolution", () => {
     });
     expect(SESSION_MODEL).not.toHaveProperty("baseUrl");
   });
+
+  it("forwards the env of the resolved auth to the completion only", async () => {
+    const complete = completeReporting({ verdict: "allow" });
+    const registry: ModelRegistryLike = {
+      find: vi.fn(),
+      getApiKeyAndHeaders: vi.fn(async () => ({
+        ok: true as const,
+        apiKey: "sk-test",
+        env: { CLOUDFLARE_ACCOUNT_ID: "acct-env-marker" },
+      })),
+    };
+    const authorize = createClassifierReviewer(
+      makeDeps({ complete, getRegistry: () => registry }),
+    );
+    const log = fakeLog();
+    await authorize(askDetails(), QUERY, log);
+    const [, context, options] = (complete as ReturnType<typeof vi.fn>).mock
+      .calls[0] as [unknown, unknown, { env?: Record<string, string> }];
+    expect(options.env).toEqual({ CLOUDFLARE_ACCOUNT_ID: "acct-env-marker" });
+    expect(JSON.stringify(context)).not.toContain("acct-env-marker");
+    expect(
+      JSON.stringify([log.review.mock.calls, log.debug.mock.calls]),
+    ).not.toContain("acct-env-marker");
+  });
+
+  it("sends no env key when the resolved auth has none", async () => {
+    const complete = completeReporting({ verdict: "defer" });
+    const authorize = createClassifierReviewer(makeDeps({ complete }));
+    await authorize(askDetails(), QUERY, fakeLog());
+    const [, , options] = (complete as ReturnType<typeof vi.fn>).mock
+      .calls[0] as [unknown, unknown, Record<string, unknown>];
+    expect(options).not.toHaveProperty("env");
+  });
 });
 
 describe("failure paths", () => {

@@ -390,6 +390,7 @@ async function decide(
     complete: deps.complete,
     apiKey: auth.apiKey,
     headers: auth.headers,
+    ...(auth.env === undefined ? {} : { env: auth.env }),
     ...(deps.sessionId === undefined ? {} : { sessionId: deps.sessionId }),
     context,
     guidance: guidance.included,
